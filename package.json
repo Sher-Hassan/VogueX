@@ -1,0 +1,14 @@
+{
+  "name": "voguex",
+  "private": true,
+  "description": "VOGUEX: demo MERN clothing store (Bahria University project)",
+  "scripts": {
+    "install-all": "npm install && npm install --prefix server && npm install --prefix client",
+    "dev": "concurrently -n server,client -c yellow,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

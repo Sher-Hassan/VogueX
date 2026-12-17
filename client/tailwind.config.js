@@ -1,0 +1,34 @@
+/** @type {import('tailwindcss').Config} */
+// Design tokens taken from the mockups in /design.
+// Use them as e.g. bg-ink, text-gold, border-line, font-display.
+export default {
+  content: ['./index.html', './src/**/*.{js,jsx}'],
+  theme: {
+    extend: {
+      colors: {
+        ink: '#1A1816', // text, primary buttons, top bar, footer
+        page: '#FBF9F6', // storefront page background
+        'page-admin': '#F6F3EE', // admin page background
+        sand: '#EDE6DC', // hero and banner panels
+        card: '#F1ECE4', // product image backgrounds
+        line: '#E2DACE', // light borders
+        'line-strong': '#D6CEC2', // stronger borders
+        muted: '#5E5852', // secondary text
+        'muted-light': '#6B6560', // lighter secondary text
+        gold: '#B08D57', // accent: the "X" in VOGUEX, active nav underline
+        'gold-dark': '#8A6A3B', // small gold eyebrow labels
+        sale: '#B3261E', // sale prices and badges
+        success: '#2F6B3A', // in stock, free shipping
+        danger: '#9E2A20', // delete, out of stock
+      },
+      fontFamily: {
+        display: ['"Playfair Display"', 'Georgia', 'serif'], // headings
+        sans: ['Inter', 'system-ui', 'sans-serif'], // everything else
+      },
+      maxWidth: {
+        content: '1280px', // content container width
+      },
+    },
+  },
+  plugins: [],
+};
