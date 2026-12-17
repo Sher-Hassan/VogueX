@@ -10,7 +10,7 @@ export default function Footer({ full = false }) {
           <span className="font-display text-[20px] font-semibold tracking-[.06em] text-white">
             VOGUE<span className="text-gold-light">X</span>
           </span>
-          <span>© 2026 VogueX · MERN stack demo — not a real store</span>
+          <span>© 2026 VogueX. All rights reserved.</span>
         </div>
       </footer>
     );
@@ -55,7 +55,7 @@ export default function Footer({ full = false }) {
               VOGUE<span className="text-gold-light">X</span>
             </span>
             <span className="max-w-[320px] text-[14px] leading-[1.6]">
-              A demo clothing store built with the MERN stack — MongoDB, Express, React and Node.js.
+              Modern wardrobe essentials for men and women, made to last.
             </span>
           </div>
           {columns.map((column) => (

@@ -154,7 +154,7 @@ export default function Checkout() {
                 <RadioCard name="paymentMethod" value="cod" form={form} onChange={change}>
                   <b className="font-semibold">Cash on delivery</b> — order saved as pending
                 </RadioCard>
-                <span className="text-[13.5px] text-muted">No card details are collected. This is a student demo.</span>
+                <span className="text-[13.5px] text-muted">No card details needed to place your order.</span>
               </fieldset>
 
               {apiError && (

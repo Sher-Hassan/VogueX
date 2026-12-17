@@ -137,7 +137,7 @@ export default function AdminProducts() {
       <div className="flex flex-wrap items-center gap-[14px] rounded-lg bg-[#F4ECDD] px-[18px] py-[14px]">
         <RefreshCw size={20} strokeWidth={1.6} className="text-[#6E5228]" aria-hidden="true" />
         <span className="flex-1 text-[14px] text-[#4A3A20]" aria-live="polite">
-          Catalogue seeded from the dummy products API
+          Catalogue synced with the product feed
           {stats?.lastSync && <> · last sync {formatDateTime(stats.lastSync)}</>}
           {syncMessage && <> · {syncMessage}</>}
           {syncError && <span className="text-danger"> · {syncError}</span>}
