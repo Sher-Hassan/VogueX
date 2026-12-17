@@ -33,7 +33,9 @@ Requires Node.js 20 or newer (developed on Node 24).
    npm run install-all
    ```
 2. Create `server/.env` from `server/.env.example` and fill in the values (see below).
-3. Start the client and the server together:
+   In MongoDB Atlas, also allow your IP under **Network Access**.
+3. Load the products and the admin user: `npm run seed`
+4. Start the client and the server together:
    ```bash
    npm run dev
    ```
@@ -53,15 +55,83 @@ Requires Node.js 20 or newer (developed on Node 24).
 
 ## Seeding
 
-_To be added in Phase 2._
+```bash
+npm run seed
+```
+
+This does two things (see `server/seed/`):
+
+1. **Products:** downloads the `mens-shirts`, `mens-shoes`, `tops`, `womens-dresses`, `womens-shoes` and `womens-bags` categories from DummyJSON (30 products) and saves them in MongoDB. It matches products by their DummyJSON id (`sourceId`), so running it again updates them instead of creating duplicates. On an update it refreshes only the DummyJSON data (title, description, prices, images, category); stock, SKU, sizes, colours, collection, Featured and Visible keep the values they already have.
+2. **Admin:** creates the admin user from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, if it does not exist yet.
+
+The admin panel's **Re-sync from API** button (`POST /api/products/sync`) runs the same product import.
 
 ## Admin login
 
-_To be added in Phase 2._
+Sign in with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `server/.env` (after `npm run seed`). New accounts created through Register are always customers.
 
 ## API endpoints
 
-_To be added in Phase 2._
+All endpoints are under `/api` and return JSON. Errors always look like `{ "message": "..." }`:
+400 = invalid data, 401 = no or invalid token, 403 = not an admin, 404 = not found.
+
+Send the token from login/register as a header: `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/api/health` | Public | API and database status |
+| POST | `/api/auth/register` | Public | Create a customer → `{ user, token }` |
+| POST | `/api/auth/login` | Public | Sign in → `{ user, token }` (token valid 7 days) |
+| GET | `/api/auth/me` | User | Current user |
+| GET | `/api/products` | Public | List products → `{ products, page, pages, total }` |
+| GET | `/api/products/categories` | Public | Product count per category (shop filter) |
+| GET | `/api/products/:id` | Public | One product |
+| POST | `/api/products` | Admin | Create a product |
+| PUT | `/api/products/:id` | Admin | Update a product |
+| DELETE | `/api/products/:id` | Admin | Delete a product |
+| POST | `/api/products/sync` | Admin | Re-import from DummyJSON → `{ created, updated, total }` |
+| GET | `/api/products/stats` | Admin | `{ total, inStock, lowOrOut, lastSync }` |
+| POST | `/api/orders` | User | Place an order |
+| GET | `/api/orders/mine` | User | The signed-in user's orders |
+| GET | `/api/orders` | Admin | All orders → `{ orders, page, pages, total }` |
+| GET | `/api/orders/stats` | Admin | `{ totalOrders, revenue, toFulfil, customers }` |
+| PUT | `/api/orders/:id/status` | Admin | Change an order's status |
+
+**`GET /api/products` query parameters:** `q` (search title), `category` (comma-separated, e.g. `mens-shoes,womens-shoes`), `collection` (`Men`/`Women`/`Unisex`), `size`, `color`, `maxPrice`, `sort` (`featured`, `newest`, `price-asc`, `price-desc`), `page`, `limit` (default 9), `featured=true`. Admins can add `all=true` to include hidden products.
+
+**`GET /api/orders` query parameters:** `status`, `q` (order number or customer name), `page`, `limit` (default 8; `limit=0` returns all).
+
+### Business rules (`server/utils/pricing.js`)
+
+- Item price = `salePrice` if it is lower than `price`, otherwise `price`. The server always uses the prices in the database, never prices sent by the browser.
+- Coupon `WELCOME10` = 10% off the subtotal. Any other code → 400 "Invalid code".
+- Standard shipping is free from a $50 subtotal, otherwise $5.99. Express is $9.99.
+- Total = subtotal − discount + shipping, rounded to 2 decimals.
+- Placing an order checks and reduces stock. Simulated payment → paid, status `processing`. Cash on delivery → unpaid, status `pending`.
+
+### Example requests (curl)
+
+On Windows PowerShell type `curl.exe` instead of `curl`.
+
+```bash
+# Register a customer
+curl -X POST http://localhost:5000/api/auth/register -H "Content-Type: application/json" -d "{\"name\":\"Ali Raza\",\"email\":\"ali@example.com\",\"password\":\"secret123\"}"
+
+# Sign in (copy the token from the response)
+curl -X POST http://localhost:5000/api/auth/login -H "Content-Type: application/json" -d "{\"email\":\"ali@example.com\",\"password\":\"secret123\"}"
+
+# Shoes, cheapest first
+curl "http://localhost:5000/api/products?category=mens-shoes,womens-shoes&sort=price-asc"
+
+# No token → 401
+curl -X POST http://localhost:5000/api/products
+
+# Customer token on an admin route → 403
+curl http://localhost:5000/api/products/stats -H "Authorization: Bearer <customer token>"
+
+# Place an order
+curl -X POST http://localhost:5000/api/orders -H "Authorization: Bearer <token>" -H "Content-Type: application/json" -d "{\"items\":[{\"product\":\"<product id>\",\"size\":\"M\",\"color\":\"Black\",\"qty\":1}],\"shippingAddress\":{\"firstName\":\"Ali\",\"lastName\":\"Raza\",\"email\":\"ali@example.com\",\"street\":\"House 1, Street 2\",\"city\":\"Islamabad\",\"postalCode\":\"44000\",\"country\":\"Pakistan\",\"phone\":\"03001234567\"},\"shippingMethod\":\"standard\",\"paymentMethod\":\"simulated\",\"couponCode\":\"WELCOME10\"}"
+```
 
 ## How to demo (viva script)
 

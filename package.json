@@ -6,7 +6,8 @@
     "install-all": "npm install && npm install --prefix server && npm install --prefix client",
     "dev": "concurrently -n server,client -c yellow,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "server": "npm run dev --prefix server",
-    "client": "npm run dev --prefix client"
+    "client": "npm run dev --prefix client",
+    "seed": "npm run seed --prefix server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"
