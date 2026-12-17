@@ -35,48 +35,53 @@ export default function Home() {
 
   return (
     <>
-      {/* Hero */}
-      <section className="bg-sand">
-        <div className="container-wide flex min-h-[600px] flex-wrap items-center gap-10">
-          <div className="flex flex-[1_1_440px] flex-col gap-6 py-16">
-            <span className="text-[13px] font-semibold tracking-[.2em] text-gold-dark">NEW SEASON · WINTER 2026</span>
-            <h1 className="font-display text-[72px] font-semibold leading-[1.02]">
-              Timeless style.
-              <br />
-              Made for you.
-            </h1>
-            <p className="max-w-[440px] text-[17px] leading-[1.6] text-body">
-              Premium basics, relaxed fits and everyday layers — curated pieces you'll reach for every morning.
-            </p>
-            <div className="mt-2 flex flex-wrap gap-3.5">
-              <Link to="/shop" className="btn-dark flex items-center gap-2.5 px-[30px] py-[17px]">
-                SHOP NOW <ArrowRight size={18} strokeWidth={1.6} />
-              </Link>
-              <Link to="/shop?sort=newest" className="btn-outline px-7 py-4">
-                EXPLORE NEW ARRIVALS
-              </Link>
-            </div>
-          </div>
-          <div className="flex flex-[1_1_520px] justify-center self-end">
-            <HeroRack />
-          </div>
-        </div>
-      </section>
-
-      {/* Features strip */}
-      <section className="bg-ink text-cream">
-        <div className="container-wide grid grid-cols-4 gap-6 py-[30px]">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="flex items-center gap-3.5">
-              <Icon size={30} strokeWidth={1.6} className="shrink-0 text-gold-light" />
-              <div>
-                <div className="text-[13px] font-semibold tracking-[.08em]">{title}</div>
-                <div className="mt-[3px] text-[13px] text-stone">{text}</div>
+      {/* First screen: hero + features strip fill the screen below the navbar.
+          --top-bars-height is the height of the announcement bar + navbar,
+          measured in StoreLayout. svh = the visible screen height. */}
+      <div className="flex min-h-[calc(100svh-var(--top-bars-height,0px))] flex-col">
+        {/* Hero (grows to fill the space the features strip leaves) */}
+        <section className="flex flex-1 flex-col bg-sand">
+          <div className="container-wide flex min-h-[600px] flex-1 flex-wrap items-center gap-10">
+            <div className="flex flex-[1_1_440px] flex-col gap-6 py-16">
+              <span className="text-[13px] font-semibold tracking-[.2em] text-gold-dark">NEW SEASON · WINTER 2026</span>
+              <h1 className="font-display text-[72px] font-semibold leading-[1.02]">
+                Timeless style.
+                <br />
+                Made for you.
+              </h1>
+              <p className="max-w-[440px] text-[17px] leading-[1.6] text-body">
+                Premium basics, relaxed fits and everyday layers — curated pieces you'll reach for every morning.
+              </p>
+              <div className="mt-2 flex flex-wrap gap-3.5">
+                <Link to="/shop" className="btn-dark flex items-center gap-2.5 px-[30px] py-[17px]">
+                  SHOP NOW <ArrowRight size={18} strokeWidth={1.6} />
+                </Link>
+                <Link to="/shop?sort=newest" className="btn-outline px-7 py-4">
+                  EXPLORE NEW ARRIVALS
+                </Link>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
+            <div className="flex flex-[1_1_520px] justify-center self-end">
+              <HeroRack />
+            </div>
+          </div>
+        </section>
+
+        {/* Features strip */}
+        <section className="bg-ink text-cream">
+          <div className="container-wide grid grid-cols-4 gap-6 py-[30px]">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="flex items-center gap-3.5">
+                <Icon size={30} strokeWidth={1.6} className="shrink-0 text-gold-light" />
+                <div>
+                  <div className="text-[13px] font-semibold tracking-[.08em]">{title}</div>
+                  <div className="mt-[3px] text-[13px] text-stone">{text}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
 
       {/* Shop by category */}
       <section className="container-vx pt-[88px]">
