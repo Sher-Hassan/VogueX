@@ -84,7 +84,7 @@ Send the token from login/register as a header: `Authorization: Bearer <token>`.
 | POST | `/api/auth/login` | Public | Sign in → `{ user, token }` (token valid 7 days) |
 | GET | `/api/auth/me` | User | Current user |
 | GET | `/api/products` | Public | List products → `{ products, page, pages, total }` |
-| GET | `/api/products/categories` | Public | Product count per category (shop filter) |
+| GET | `/api/products/filters` | Public | Shop filter options: category counts, sizes, colours, max price |
 | GET | `/api/products/:id` | Public | One product |
 | POST | `/api/products` | Admin | Create a product |
 | PUT | `/api/products/:id` | Admin | Update a product |
@@ -97,7 +97,7 @@ Send the token from login/register as a header: `Authorization: Bearer <token>`.
 | GET | `/api/orders/stats` | Admin | `{ totalOrders, revenue, toFulfil, customers }` |
 | PUT | `/api/orders/:id/status` | Admin | Change an order's status |
 
-**`GET /api/products` query parameters:** `q` (search title), `category` (comma-separated, e.g. `mens-shoes,womens-shoes`), `collection` (`Men`/`Women`/`Unisex`), `size`, `color`, `maxPrice`, `sort` (`featured`, `newest`, `price-asc`, `price-desc`), `page`, `limit` (default 9), `featured=true`. Admins can add `all=true` to include hidden products.
+**`GET /api/products` query parameters:** `q` (search title), `category` (comma-separated, e.g. `mens-shoes,womens-shoes`), `collection` (`Men`/`Women`/`Unisex`), `size`, `color`, `maxPrice`, `sort` (`featured`, `newest`, `price-asc`, `price-desc`), `page`, `limit` (default 9), `featured=true`, `sale=true`. Admins can add `all=true` to include hidden products.
 
 **`GET /api/orders` query parameters:** `status`, `q` (order number or customer name), `page`, `limit` (default 8; `limit=0` returns all).
 

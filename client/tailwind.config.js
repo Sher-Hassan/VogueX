@@ -20,6 +20,13 @@ export default {
         sale: '#B3261E', // sale prices and badges
         success: '#2F6B3A', // in stock, free shipping
         danger: '#9E2A20', // delete, out of stock
+        // extra shades used by the storefront mockups
+        'gold-light': '#D9B77E', // gold on dark backgrounds (WELCOME10, footer X)
+        cream: '#F4EFE6', // text on the dark announcement bar / strips
+        stone: '#C9C1B6', // secondary text on dark backgrounds, footer
+        body: '#4A4540', // paragraph text
+        strike: '#736C65', // crossed-out old prices
+        'line-soft': '#ECE5DA', // header bottom border
       },
       fontFamily: {
         display: ['"Playfair Display"', 'Georgia', 'serif'], // headings

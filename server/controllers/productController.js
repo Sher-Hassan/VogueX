@@ -38,7 +38,7 @@ const pickEditableFields = (body) => {
 // Query params: q, category (comma list), collection, size, color, maxPrice,
 //               sort, page, limit (default 9), featured=true
 export const getProducts = async (req, res) => {
-  const { q, category, collection, size, color, maxPrice, sort, featured, all } = req.query;
+  const { q, category, collection, size, color, maxPrice, sort, featured, sale, all } = req.query;
   const filter = {};
 
   // Customers only see visible products
@@ -52,6 +52,8 @@ export const getProducts = async (req, res) => {
   // finalPrice = the price actually paid (sale price if on sale)
   if (maxPrice) filter.finalPrice = { $lte: Number(maxPrice) };
   if (featured === 'true') filter.isFeatured = true;
+  // On sale = the price paid (finalPrice) is lower than the normal price
+  if (sale === 'true') filter.$expr = { $lt: ['$finalPrice', '$price'] };
 
   const page = Math.max(1, parseInt(req.query.page) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 9));
@@ -67,15 +69,37 @@ export const getProducts = async (req, res) => {
   res.json({ products, page, pages: Math.ceil(total / limit), total });
 };
 
-// GET /api/products/categories  (public)
-// Number of visible products in each category, for the shop filter sidebar
-export const getCategoryCounts = async (req, res) => {
-  const counts = await Product.aggregate([
-    { $match: { isActive: true } },
-    { $group: { _id: '$category', count: { $sum: 1 } } },
-    { $sort: { _id: 1 } },
+// GET /api/products/filters  (public)
+// Everything the shop filter sidebar needs, based on the visible products:
+// { total, categories: [{ category, count }], sizes: [...], colors: [{ name, hex }], maxPrice }
+export const getFilterOptions = async (req, res) => {
+  const visible = { isActive: true };
+
+  const [total, categories, sizes, colors, priceResult] = await Promise.all([
+    Product.countDocuments(visible),
+    Product.aggregate([
+      { $match: visible },
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+      { $sort: { _id: 1 } },
+    ]),
+    Product.distinct('sizes', visible),
+    Product.aggregate([
+      { $match: visible },
+      { $unwind: '$colors' },
+      { $group: { _id: '$colors.name', hex: { $first: '$colors.hex' } } },
+      { $sort: { _id: 1 } },
+    ]),
+    Product.aggregate([{ $match: visible }, { $group: { _id: null, max: { $max: '$finalPrice' } } }]),
   ]);
-  res.json(counts.map((c) => ({ category: c._id, count: c.count })));
+
+  res.json({
+    total,
+    categories: categories.map((c) => ({ category: c._id, count: c.count })),
+    sizes,
+    colors: colors.map((c) => ({ name: c._id, hex: c.hex })),
+    // highest price rounded up to the next $10, used as the price slider maximum
+    maxPrice: Math.ceil((priceResult[0]?.max || 0) / 10) * 10,
+  });
 };
 
 // GET /api/products/:id  (public; hidden products only for admins)

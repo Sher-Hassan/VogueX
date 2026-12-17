@@ -3,14 +3,48 @@
 @tailwind utilities;
 
 @layer base {
+  /* The mockups use the browser default line height (Tailwind sets 1.5) */
+  html {
+    line-height: normal;
+  }
+
   body {
     @apply bg-page font-sans text-ink antialiased;
+  }
+
+  /* Links turn gold on hover, like in the mockups */
+  a:hover {
+    @apply text-gold-dark;
+  }
+
+  button {
+    cursor: pointer;
   }
 }
 
 @layer components {
-  /* Content container from the design: 1280px wide with 48px side padding */
+  /* The mockups use two container widths, both with 48px side padding:
+     .container-vx   → 1280px including the padding (page sections, shop, product)
+     .container-wide → 1280px of content + padding (bars, header, hero, footer) */
   .container-vx {
     @apply mx-auto w-full max-w-content px-12;
+  }
+  .container-wide {
+    @apply mx-auto w-full max-w-[1376px] px-12;
+  }
+
+  /* Small uppercase section label, e.g. "SHOP BY CATEGORY" */
+  .section-label {
+    @apply text-[12px] font-semibold tracking-[.24em] text-gold-dark;
+  }
+
+  /* Big black storefront button (sharp corners) */
+  .btn-dark {
+    @apply bg-ink text-[13px] font-semibold tracking-[.12em] text-white hover:bg-black hover:text-white;
+  }
+
+  /* Outlined storefront button */
+  .btn-outline {
+    @apply border-[1.5px] border-ink text-[13px] font-semibold tracking-[.12em] hover:bg-ink hover:text-white;
   }
 }

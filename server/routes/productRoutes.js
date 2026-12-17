@@ -1,7 +1,7 @@
 import express from 'express';
 import {
   getProducts,
-  getCategoryCounts,
+  getFilterOptions,
   getProductById,
   createProduct,
   updateProduct,
@@ -14,10 +14,10 @@ import admin from '../middleware/admin.js';
 
 const router = express.Router();
 
-// Fixed paths (/stats, /categories, /sync) must come BEFORE /:id,
+// Fixed paths (/stats, /filters, /sync) must come BEFORE /:id,
 // otherwise Express would treat "stats" as a product id.
 router.get('/stats', protect, admin, getProductStats);
-router.get('/categories', getCategoryCounts);
+router.get('/filters', getFilterOptions);
 router.post('/sync', protect, admin, syncFromApi);
 
 router.get('/', optionalAuth, getProducts);
