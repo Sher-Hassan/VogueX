@@ -35,7 +35,7 @@ const pickEditableFields = (body) => {
 };
 
 // GET /api/products  (public; admins can add ?all=true to include hidden products)
-// Query params: q, category (comma list), collection, size, color, maxPrice,
+// Query params: q (name or SKU), category (comma list), collection, size, color, maxPrice,
 //               sort, page, limit (default 9), featured=true
 export const getProducts = async (req, res) => {
   const { q, category, collection, size, color, maxPrice, sort, featured, sale, all } = req.query;
@@ -44,7 +44,11 @@ export const getProducts = async (req, res) => {
   // Customers only see visible products
   if (!(all === 'true' && isAdmin(req))) filter.isActive = true;
 
-  if (q) filter.title = { $regex: escapeRegex(q.trim()), $options: 'i' };
+  // Search matches the product name or the SKU (the admin table searches by SKU)
+  if (q) {
+    const regex = { $regex: escapeRegex(q.trim()), $options: 'i' };
+    filter.$or = [{ title: regex }, { sku: regex }];
+  }
   if (category) filter.category = { $in: category.split(',').map((c) => c.trim()) };
   if (collection) filter.collection = collection;
   if (size) filter.sizes = size;

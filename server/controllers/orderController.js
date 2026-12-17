@@ -205,6 +205,19 @@ export const updateOrderStatus = async (req, res) => {
     throw new Error('Order not found');
   }
 
+  // A cancelled order is final: its stock has already been put back,
+  // so reopening it would make the stock count wrong.
+  if (order.status === 'cancelled' && status !== 'cancelled') {
+    res.status(400);
+    throw new Error('A cancelled order cannot be reopened');
+  }
+
+  // Cancelling puts the items back into stock. (If a product was deleted
+  // since, updateOne simply finds nothing to update.)
+  if (status === 'cancelled' && order.status !== 'cancelled') {
+    await restoreStock(order.items.map((item) => ({ productId: item.product, qty: item.qty })));
+  }
+
   order.status = status;
   await order.save();
   await order.populate('user', 'name email');

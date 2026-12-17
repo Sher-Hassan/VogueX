@@ -27,6 +27,10 @@ export default {
         body: '#4A4540', // paragraph text
         strike: '#736C65', // crossed-out old prices
         'line-soft': '#ECE5DA', // header bottom border
+        // extra shades used by the admin mockups
+        'line-admin': '#E7E0D5', // admin card borders
+        'line-row': '#EEE8DF', // lines between table rows
+        'ink-soft': '#2C2824', // active item in the dark admin sidebar
       },
       fontFamily: {
         display: ['"Playfair Display"', 'Georgia', 'serif'], // headings

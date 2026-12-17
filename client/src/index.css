@@ -47,4 +47,39 @@
   .btn-outline {
     @apply border-[1.5px] border-ink text-[13px] font-semibold tracking-[.12em] hover:bg-ink hover:text-white;
   }
+
+  /* ---- Admin panel (rounded corners, unlike the storefront) ---- */
+
+  /* White box with a border: stat cards, tables, form sections */
+  .admin-card {
+    @apply rounded-lg border border-line-admin bg-white;
+  }
+
+  /* Text inputs and selects in the admin forms */
+  .admin-input {
+    @apply h-[46px] w-full rounded-md border border-line-strong bg-white px-[14px] text-[15px] outline-none focus:border-ink;
+  }
+
+  .btn-admin-dark {
+    @apply flex items-center justify-center gap-2 rounded-md bg-ink text-[13px] font-semibold tracking-[.08em] text-white hover:bg-black hover:text-white disabled:opacity-60;
+  }
+
+  .btn-admin-outline {
+    @apply flex items-center justify-center gap-2 rounded-md border border-line-strong bg-white hover:border-ink hover:text-ink disabled:cursor-default disabled:opacity-50 disabled:hover:border-line-strong;
+  }
+
+  /* Admin tables (products and orders) */
+  .admin-table {
+    @apply w-full border-separate border-spacing-0;
+  }
+  .admin-table th,
+  .admin-table td {
+    @apply border-b border-line-row px-[18px] py-[14px] text-left text-[14.5px];
+  }
+  .admin-table thead th {
+    @apply bg-page text-[11.5px] font-semibold tracking-[.14em] text-muted;
+  }
+  .admin-table tbody tr:last-child > * {
+    @apply border-b-0;
+  }
 }

@@ -95,9 +95,9 @@ Send the token from login/register as a header: `Authorization: Bearer <token>`.
 | GET | `/api/orders/mine` | User | The signed-in user's orders |
 | GET | `/api/orders` | Admin | All orders → `{ orders, page, pages, total }` |
 | GET | `/api/orders/stats` | Admin | `{ totalOrders, revenue, toFulfil, customers }` |
-| PUT | `/api/orders/:id/status` | Admin | Change an order's status |
+| PUT | `/api/orders/:id/status` | Admin | Change an order's status (cancelling puts the stock back; a cancelled order can't be reopened) |
 
-**`GET /api/products` query parameters:** `q` (search title), `category` (comma-separated, e.g. `mens-shoes,womens-shoes`), `collection` (`Men`/`Women`/`Unisex`), `size`, `color`, `maxPrice`, `sort` (`featured`, `newest`, `price-asc`, `price-desc`), `page`, `limit` (default 9), `featured=true`, `sale=true`. Admins can add `all=true` to include hidden products.
+**`GET /api/products` query parameters:** `q` (search name or SKU), `category` (comma-separated, e.g. `mens-shoes,womens-shoes`), `collection` (`Men`/`Women`/`Unisex`), `size`, `color`, `maxPrice`, `sort` (`featured`, `newest`, `price-asc`, `price-desc`), `page`, `limit` (default 9), `featured=true`, `sale=true`. Admins can add `all=true` to include hidden products.
 
 **`GET /api/orders` query parameters:** `status`, `q` (order number or customer name), `page`, `limit` (default 8; `limit=0` returns all).
 
@@ -108,6 +108,7 @@ Send the token from login/register as a header: `Authorization: Bearer <token>`.
 - Standard shipping is free from a $50 subtotal, otherwise $5.99. Express is $9.99.
 - Total = subtotal − discount + shipping, rounded to 2 decimals.
 - Placing an order checks and reduces stock. Simulated payment → paid, status `processing`. Cash on delivery → unpaid, status `pending`.
+- Cancelling an order (admin) puts its items back into stock. A cancelled order is final.
 
 ### Example requests (curl)
 
