@@ -110,7 +110,7 @@ export default function Shop() {
             <h1 className="font-display text-[52px] font-semibold">{getTitle(filters)}</h1>
           </div>
           <span className="max-w-[380px] text-[15px] leading-[1.55] text-body">
-            Everyday essentials, loaded live from the products API.
+            Everyday essentials and modern classics for every season.
           </span>
         </div>
       </section>
