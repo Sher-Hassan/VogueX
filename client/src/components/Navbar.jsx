@@ -1,6 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, User, Heart, ShoppingBag } from 'lucide-react';
+import { Search, User, Heart, ShoppingBag, LogOut } from 'lucide-react';
 import { useCart } from '../context/CartContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 
 // The nav links. "match" decides which link gets the gold underline,
 // based on the current page and the shop filters in the URL.
@@ -50,9 +52,7 @@ export default function Navbar() {
           >
             <Search {...iconProps} />
           </button>
-          <Link to="/login" aria-label="Account" className="flex h-11 w-11 items-center justify-center">
-            <User {...iconProps} />
-          </Link>
+          <AccountButton from={pathname + search} />
           <button aria-label="Wishlist" className="flex h-11 w-11 items-center justify-center hover:text-gold-dark">
             <Heart {...iconProps} />
           </button>
@@ -71,6 +71,68 @@ export default function Navbar() {
         </div>
       </div>
     </header>
+  );
+}
+
+// Account icon.
+// Signed out: goes to /login (remembering this page, so login can return here).
+// Signed in: opens a small menu with the user's name and "Sign out".
+function AccountButton({ from }) {
+  const { user, isAdmin, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  // Close the menu when clicking anywhere outside it
+  useEffect(() => {
+    if (!open) return;
+    const close = (e) => {
+      if (!menuRef.current?.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [open]);
+
+  if (!user) {
+    return (
+      <Link to="/login" state={{ from }} aria-label="Account" className="flex h-11 w-11 items-center justify-center">
+        <User {...iconProps} />
+      </Link>
+    );
+  }
+
+  return (
+    <div ref={menuRef} className="relative">
+      <button
+        aria-label="Account menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+        className="flex h-11 w-11 items-center justify-center hover:text-gold-dark"
+      >
+        <User {...iconProps} />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-12 z-20 flex w-60 flex-col border border-line bg-white py-2 text-[14px] shadow-lg">
+          <div className="border-b border-line px-4 pb-3 pt-1">
+            <div className="font-semibold">{user.name}</div>
+            <div className="truncate text-[13px] text-muted">{user.email}</div>
+          </div>
+          {isAdmin && (
+            <Link to="/admin/products" onClick={() => setOpen(false)} className="px-4 py-2.5 hover:bg-card">
+              Admin panel
+            </Link>
+          )}
+          <button
+            onClick={() => {
+              logout();
+              setOpen(false);
+            }}
+            className="flex items-center gap-2 px-4 py-2.5 text-left hover:bg-card"
+          >
+            <LogOut size={16} strokeWidth={1.6} /> Sign out
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

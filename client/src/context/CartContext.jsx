@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { getItemPrice } from '../utils/pricing.js';
+import { getItemPrice, getCouponRate, calculateTotals } from '../utils/pricing.js';
 
-// The cart is kept in React state and copied to localStorage,
-// so it survives a page refresh.
+// The cart (and the applied coupon) is kept in React state and copied to
+// localStorage, so it survives a page refresh.
 const STORAGE_KEY = 'voguex_cart';
+const COUPON_KEY = 'voguex_coupon';
 const MAX_QTY = 10;
 
 const CartContext = createContext(null);
@@ -22,11 +23,16 @@ const loadCart = () => {
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(loadCart);
+  const [couponCode, setCouponCode] = useState(() => localStorage.getItem(COUPON_KEY) || '');
 
-  // Save to localStorage every time the cart changes
+  // Save to localStorage every time the cart or coupon changes
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items]);
+  useEffect(() => {
+    if (couponCode) localStorage.setItem(COUPON_KEY, couponCode);
+    else localStorage.removeItem(COUPON_KEY);
+  }, [couponCode]);
 
   // Highest quantity allowed for a line: 10, or the stock if lower
   const maxQtyFor = (item) => Math.max(1, Math.min(MAX_QTY, item.stock));
@@ -70,15 +76,46 @@ export function CartProvider({ children }) {
 
   const removeItem = (key) => setItems((current) => current.filter((item) => item.key !== key));
 
-  const clearCart = () => setItems([]);
+  // Empties the cart and removes the coupon (after an order is placed)
+  const clearCart = () => {
+    setItems([]);
+    setCouponCode('');
+  };
+
+  // Check a coupon with the same rule as the server. Returns an error message, or '' if OK.
+  const applyCoupon = (code) => {
+    if (getCouponRate(code) === null) return 'Invalid code';
+    setCouponCode(code.trim().toUpperCase());
+    return '';
+  };
+
+  const removeCoupon = () => setCouponCode('');
 
   // Number shown on the cart badge (total quantity, not number of lines)
   const count = items.reduce((sum, item) => sum + item.qty, 0);
 
-  // Subtotal using the sale price where there is one
-  const subtotal = items.reduce((sum, item) => sum + getItemPrice(item) * item.qty, 0);
+  // { subtotal, discount, shippingFee, total } using the shared price rules.
+  // (The server recalculates everything from database prices when the order is placed.)
+  const getTotals = (shippingMethod = 'standard') =>
+    calculateTotals({
+      items: items.map((item) => ({ price: getItemPrice(item), qty: item.qty })),
+      couponCode,
+      shippingMethod,
+    });
 
-  const value = { items, count, subtotal, addItem, updateQty, removeItem, clearCart, maxQtyFor };
+  const value = {
+    items,
+    count,
+    couponCode,
+    addItem,
+    updateQty,
+    removeItem,
+    clearCart,
+    applyCoupon,
+    removeCoupon,
+    getTotals,
+    maxQtyFor,
+  };
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
