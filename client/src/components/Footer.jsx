@@ -70,8 +70,7 @@ export default function Footer({ full = false }) {
           ))}
         </div>
         <div className="flex flex-wrap justify-between gap-4 border-t border-[#3A3530] pt-6 text-[13px]">
-          <span>© 2026 VogueX. Student project — not a real store.</span>
-          <span>Product data from a dummy products API</span>
+          <span>© 2026 VogueX.</span>
         </div>
       </div>
     </footer>

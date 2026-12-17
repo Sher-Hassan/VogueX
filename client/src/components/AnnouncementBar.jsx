@@ -1,5 +1,5 @@
 // Dark strip above the navbar.
-// full = the three-part bar used on the home page; otherwise the single centred message.
+// full = the wider bar used on the home page; otherwise the single centred message.
 export default function AnnouncementBar({ full = false }) {
   const coupon = (
     <span>
@@ -17,10 +17,10 @@ export default function AnnouncementBar({ full = false }) {
 
   return (
     <div className="bg-ink text-[12.5px] tracking-[.04em] text-cream">
-      <div className="container-wide flex flex-wrap justify-between gap-4 py-2.5">
+      {/* three equal columns: left message, coupon in the middle, right empty */}
+      <div className="container-wide grid grid-cols-3 gap-4 py-2.5">
         <span>Free shipping on orders over $50</span>
-        {coupon}
-        <span>MERN demo store · payments are simulated</span>
+        <div className="text-center">{coupon}</div>
       </div>
     </div>
   );
