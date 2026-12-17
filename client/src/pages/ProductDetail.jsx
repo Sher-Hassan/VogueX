@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ShoppingBag, Heart, Truck, RefreshCw, ShieldCheck, Check } from 'lucide-react';
 import api from '../api/axios.js';
 import { useCart } from '../context/CartContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import ProductCard from '../components/ProductCard.jsx';
 import QuantityStepper from '../components/QuantityStepper.jsx';
 import { formatPrice } from '../utils/format.js';
@@ -25,6 +26,7 @@ const defaultSize = (sizes = []) => (sizes.includes('M') ? 'M' : sizes[0] || '')
 export default function ProductDetail() {
   const { id } = useParams();
   const { addItem } = useCart();
+  const { showToast } = useToast();
 
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
@@ -86,6 +88,7 @@ export default function ProductDetail() {
   const handleAdd = () => {
     addItem(product, { size, color, qty });
     setAdded(true);
+    showToast(`Added to cart: ${product.title}`);
     setTimeout(() => setAdded(false), 1800);
   };
 

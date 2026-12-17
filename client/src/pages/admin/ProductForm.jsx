@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ImagePlus, X } from 'lucide-react';
 import api, { getErrorMessage } from '../../api/axios.js';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import PageSpinner from '../../components/PageSpinner.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
 import { CATEGORIES, getCategoryGroup, getCardLabel } from '../../utils/categories.js';
 import { formatPrice } from '../../utils/format.js';
 import { isOnSale } from '../../utils/pricing.js';
@@ -90,6 +92,7 @@ export default function ProductForm() {
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const location = useLocation();
+  const { showToast } = useToast();
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
@@ -200,8 +203,10 @@ export default function ProductForm() {
         const res = await api.put(`/products/${id}`, body);
         setForm(toForm(res.data));
         setSaved(true);
+        showToast('Product saved');
       } else {
         const res = await api.post('/products', body);
+        showToast('Product created');
         // continue on the edit page of the new product, showing "SAVED ✓"
         navigate(`/admin/products/${res.data._id}/edit`, { replace: true, state: { saved: true } });
       }
@@ -217,6 +222,7 @@ export default function ProductForm() {
     setDeleteError('');
     try {
       await api.delete(`/products/${id}`);
+      showToast(`Product deleted: ${form.title}`);
       navigate('/admin/products');
     } catch (err) {
       setDeleteError(getErrorMessage(err, 'Could not delete the product'));
@@ -224,7 +230,7 @@ export default function ProductForm() {
     }
   };
 
-  if (loading) return <p className="text-[14px] text-muted">Loading product…</p>;
+  if (loading) return <PageSpinner label="Loading product…" />;
 
   if (notFound) {
     return (

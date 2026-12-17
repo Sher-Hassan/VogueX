@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useCart } from '../context/CartContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import QuantityStepper from '../components/QuantityStepper.jsx';
 import { formatPrice } from '../utils/format.js';
 import { getItemPrice, isOnSale, FREE_SHIPPING_THRESHOLD } from '../utils/pricing.js';
 
 export default function Cart() {
   const { items, count, couponCode, updateQty, removeItem, applyCoupon, removeCoupon, getTotals, maxQtyFor } = useCart();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const [codeInput, setCodeInput] = useState(couponCode);
   const [couponError, setCouponError] = useState('');
@@ -85,7 +87,10 @@ export default function Cart() {
                   <QuantityStepper size="sm" value={item.qty} max={maxQtyFor(item)} onChange={(qty) => updateQty(item.key, qty)} />
                   <button
                     aria-label={`Remove ${item.title}`}
-                    onClick={() => removeItem(item.key)}
+                    onClick={() => {
+                      removeItem(item.key);
+                      showToast(`Removed from cart: ${item.title}`);
+                    }}
                     className="flex h-11 w-11 items-center justify-center text-muted hover:text-danger"
                   >
                     <Trash2 size={20} strokeWidth={1.6} />

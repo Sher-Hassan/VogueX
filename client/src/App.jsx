@@ -12,6 +12,7 @@ import Checkout from './pages/Checkout.jsx';
 import AdminProducts from './pages/admin/AdminProducts.jsx';
 import ProductForm from './pages/admin/ProductForm.jsx';
 import AdminOrders from './pages/admin/AdminOrders.jsx';
+import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
   return (
@@ -22,6 +23,8 @@ export default function App() {
         <Route path="/shop" element={<Shop />} />
         <Route path="/product/:id" element={<ProductDetail />} />
         <Route path="/cart" element={<Cart />} />
+        {/* Any other address → 404 page */}
+        <Route path="*" element={<NotFound />} />
       </Route>
 
       {/* Pages with their own layout (as in the mockups) */}
@@ -42,7 +45,7 @@ export default function App() {
           <Route path="/admin/products/new" element={<ProductForm key="new" />} />
           <Route path="/admin/products/:id/edit" element={<ProductForm key="edit" />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
-          <Route path="/admin/*" element={<Navigate to="/admin/products" replace />} />
+          <Route path="/admin/*" element={<NotFound admin />} />
         </Route>
       </Route>
     </Routes>

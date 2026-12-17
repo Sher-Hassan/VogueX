@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import PageSpinner from './PageSpinner.jsx';
 
 // Wrap routes that only admins may see (the admin panel).
 //   not signed in        → /login (and back here after signing in)
@@ -10,7 +11,7 @@ export default function AdminRoute() {
   const { user, isAdmin, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) return null; // still checking the saved token
+  if (loading) return <PageSpinner />; // still checking the saved token
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;

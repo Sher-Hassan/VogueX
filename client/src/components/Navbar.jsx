@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Search, User, Heart, ShoppingBag, LogOut } from 'lucide-react';
 import { useCart } from '../context/CartContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 // The nav links. "match" decides which link gets the gold underline,
 // based on the current page and the shop filters in the URL.
@@ -79,6 +80,7 @@ export default function Navbar() {
 // Signed in: opens a small menu with the user's name and "Sign out".
 function AccountButton({ from }) {
   const { user, isAdmin, logout } = useAuth();
+  const { showToast } = useToast();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -125,6 +127,7 @@ function AccountButton({ from }) {
             onClick={() => {
               logout();
               setOpen(false);
+              showToast('You have been signed out');
             }}
             className="flex items-center gap-2 px-4 py-2.5 text-left hover:bg-card"
           >

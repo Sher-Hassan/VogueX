@@ -17,12 +17,41 @@ A demo clothing e-commerce website built with the **MERN stack** (MongoDB, Expre
 
 ```
 VogueX/
-├── design/     screen mockups unpacked from Designs/ (read-only reference)
-├── Designs/    original exported mockup bundles
-├── client/     React app (Vite + Tailwind)
-├── server/     Express API (models, controllers, routes, middleware, seed)
-└── package.json  root scripts (runs client and server together)
+├── design/        screen mockups unpacked from Designs/ (read-only reference)
+├── Designs/       original exported mockup bundles
+├── client/        React app (Vite + Tailwind)
+│   └── src/
+│       ├── api/         axios instance (adds the JWT to every request)
+│       ├── context/     AuthContext, CartContext, ToastContext
+│       ├── components/  layout, product card, filters, admin building blocks, route guards
+│       ├── pages/       Home, Shop, ProductDetail, Cart, Checkout, Login, NotFound
+│       ├── pages/admin/ AdminProducts, ProductForm, AdminOrders
+│       └── utils/       pricing rules, categories, formatting
+├── server/        Express API
+│   ├── config/        MongoDB connection
+│   ├── models/        User, Product, Order
+│   ├── controllers/   auth, products, orders
+│   ├── routes/        URL → controller
+│   ├── middleware/    protect (JWT), admin (role), error handler
+│   ├── seed/          DummyJSON products + admin user
+│   └── utils/         pricing.js (totals, coupon, shipping)
+└── package.json   root scripts (runs client and server together)
 ```
+
+## Pages
+
+| Address | Page | Who |
+|---|---|---|
+| `/` | Home | Everyone |
+| `/shop` | Shop with filters, search, sort and pages (filters are kept in the URL) | Everyone |
+| `/product/:id` | Product detail | Everyone |
+| `/cart` | Cart with coupon and free-shipping bar | Everyone (saved in the browser) |
+| `/login` | Sign in / Create account | Everyone |
+| `/checkout` | Simulated checkout and order confirmation | Signed-in users |
+| `/admin/products` | Product list, stats, re-sync, delete | Admin |
+| `/admin/products/new`, `/admin/products/:id/edit` | Add / edit product with live preview | Admin |
+| `/admin/orders` | Orders, status updates, CSV export | Admin |
+| anything else | 404 page | Everyone |
 
 ## Setup
 
@@ -136,4 +165,44 @@ curl -X POST http://localhost:5000/api/orders -H "Authorization: Bearer <token>"
 
 ## How to demo (viva script)
 
-_To be added in Phase 6._
+Before the viva: run `npm run dev`, open http://localhost:5173 in one browser window (customer) and a private window (admin). About 10 minutes.
+
+1. **Browse.** Home page: hero, categories, Best sellers (products with `isFeatured`). Click **SHOP**.
+   _Say:_ the products come from MongoDB through `GET /api/products`; they were imported from DummyJSON by `npm run seed`.
+2. **Filter.** Tick a category, pick a size and a colour, move the price slider, change the sort. Point at the address bar: the filters are in the URL, so **Back** works and the link can be shared.
+3. **Product.** Open a product, change colour and size, set quantity 2, **ADD TO CART**. A toast confirms it; the cart badge updates.
+4. **Cart and coupon.** Open the cart. Show the free-shipping bar. Type a wrong code (`FREE50` → "Invalid code"), then `WELCOME10` (10% off).
+   _Say:_ the same rules are in `client/src/utils/pricing.js` (display) and `server/utils/pricing.js` (the real total).
+5. **Checkout needs an account.** Click **PROCEED TO CHECKOUT** → sent to **Sign in**. Create an account; you come straight back to checkout with name and email filled in.
+   _Say:_ the password is hashed with bcrypt; the server returns a JWT that the browser sends with every request.
+6. **Place the order.** Click **PLACE ORDER** with empty fields to show validation, fill in the address, choose Express, keep **Simulated payment**, place the order. Note the order number.
+   _Say:_ the browser sends only product ids and quantities; the server loads the prices from the database, checks and reduces the stock and saves the order. No card details anywhere.
+7. **Admin adds a product.** In the private window sign in as the admin → admin panel. Click **ADD PRODUCT**, fill in the form (for the image, copy any image URL from a product, e.g. `https://cdn.dummyjson.com/...`) and show the **Store preview** updating while typing. Add a sale price to show the SALE badge. **SAVE PRODUCT**.
+8. **It appears in the shop.** Back in the customer window, refresh **SHOP** (sort **Newest**): the new product is there. Switch **Visible in store** off in the admin and refresh: it is gone (`isActive: false`).
+9. **Admin updates the order status.** Admin → **Orders**: the order from step 6 is at the top, status **Processing**. Click **View**, change the status to **Shipped**, **UPDATE**. Show the status tabs, search and **Export CSV**.
+10. **Security (optional).** Signed in as the customer, open `/admin/products` → sent back to the home page. With curl, call an admin endpoint without a token (401) and with a customer token (403) — see the examples above.
+
+**Reset after a rehearsal:** delete test products in the admin panel. Seeded products that were deleted come back with **Re-sync from API** (or `npm run seed`).
+
+## Differences from the design files
+
+The screens follow the mockups in `design/`. These differences are on purpose or could not be avoided:
+
+**Because of the real data**
+- Product photos come from DummyJSON (shown on the beige card background) instead of the drawn clothing shapes.
+- Categories are the real DummyJSON ones (Men's shirts, Men's shoes, Tops, Dresses, Women's shoes, Bags) instead of the mockup's T-shirts, Hoodies, Trousers… This affects the shop filter, the admin dropdowns and the card labels.
+- Shoes use sizes 39–44 and bags "One size", next to XS–XXL for clothes.
+- The price slider goes up to the most expensive product (about $520) instead of $90.
+- The "NEW" badge only shows on products the admin created in the last 30 days, so seeded products have none.
+
+**Small additions with no mockup** (styled with the same colours and fonts)
+- Account menu with **Sign out** in the navbar; toast messages; loading skeletons and spinners; 404 page; the admin order **View** panel; the "add colour" panel in the product form.
+- Admin orders have an extra **Processing** tab (simulated payments start as Processing). Hidden products get a grey **Hidden** chip.
+
+**Changed behaviour**
+- The home hero fills the first screen (requested).
+- The order confirmation has **BACK TO HOME** instead of **BACK TO FORM** (the cart is empty after ordering).
+- The product form's upload box adds the image URL typed above it (no file uploads in this demo).
+- In the admin sidebar, **Products** (not **Add product**) is highlighted while editing a product.
+- "Forgot password?" shows a short note; the newsletter, wishlist hearts, "Size guide" and "Send me offers" are visual only.
+- Desktop only: there is no mobile design, the pages just don't break badly on smaller screens.

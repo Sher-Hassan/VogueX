@@ -69,6 +69,19 @@ export function SearchInput({ id, label, placeholder, value, onChange, className
   );
 }
 
+// Grey placeholder rows while a table loads for the first time
+export function SkeletonRows({ rows = 8, columns }) {
+  return Array.from({ length: rows }, (_, r) => (
+    <tr key={r} aria-hidden="true">
+      {Array.from({ length: columns }, (_, c) => (
+        <td key={c} className="!py-[22px]">
+          <div className="h-[14px] animate-pulse rounded bg-card" />
+        </td>
+      ))}
+    </tr>
+  ));
+}
+
 const pageButton = 'h-9 rounded-md text-[13px]';
 
 // "Showing 1–8 of 30 products" + Previous / page numbers / Next

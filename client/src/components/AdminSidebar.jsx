@@ -1,6 +1,7 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Package, Plus, ShoppingBag, ExternalLink, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 
 // Main links. "match" decides when a link is highlighted.
 const LINKS = [
@@ -21,10 +22,12 @@ const itemClass = 'flex items-center gap-3 rounded-md p-3';
 export default function AdminSidebar() {
   const { pathname } = useLocation();
   const { logout } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     logout();
+    showToast('You have been signed out');
     navigate('/login');
   };
 

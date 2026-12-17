@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { getErrorMessage } from '../api/axios.js';
 import FormField from '../components/FormField.jsx';
 
@@ -9,6 +10,7 @@ import FormField from '../components/FormField.jsx';
 // page they came from (e.g. checkout), or to the home page.
 export default function Login() {
   const { user, login, register } = useAuth();
+  const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -74,9 +76,21 @@ export default function Login() {
           </div>
 
           {tab === 'login' ? (
-            <SignInForm onSubmit={login} onDone={goNext} />
+            <SignInForm
+              onSubmit={login}
+              onDone={(u) => {
+                showToast(`Welcome back, ${u.name.split(' ')[0]}`);
+                goNext(u);
+              }}
+            />
           ) : (
-            <RegisterForm onSubmit={register} onDone={goNext} />
+            <RegisterForm
+              onSubmit={register}
+              onDone={(u) => {
+                showToast(`Account created. Welcome, ${u.name.split(' ')[0]}!`);
+                goNext(u);
+              }}
+            />
           )}
         </div>
       </section>

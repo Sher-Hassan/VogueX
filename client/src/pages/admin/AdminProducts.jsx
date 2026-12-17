@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Pencil, Trash2, RefreshCw } from 'lucide-react';
 import api, { getErrorMessage } from '../../api/axios.js';
-import { AdminHeader, AdminUser, StatCard, SearchInput, AdminPagination } from '../../components/AdminUI.jsx';
+import { AdminHeader, AdminUser, StatCard, SearchInput, AdminPagination, SkeletonRows } from '../../components/AdminUI.jsx';
 import StatusChip, { getProductStatus } from '../../components/StatusChip.jsx';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
 import { CATEGORIES, getCategoryLabel } from '../../utils/categories.js';
 import { formatPrice, formatDateTime } from '../../utils/format.js';
 import { isOnSale } from '../../utils/pricing.js';
@@ -12,6 +13,7 @@ import { isOnSale } from '../../utils/pricing.js';
 const PAGE_SIZE = 8; // rows per page, as in the mockup
 
 export default function AdminProducts() {
+  const { showToast } = useToast();
   // Filters
   const [search, setSearch] = useState(''); // what is typed in the box
   const [q, setQ] = useState(''); // the search actually sent (after a short pause)
@@ -89,6 +91,7 @@ export default function AdminProducts() {
     try {
       const res = await api.post('/products/sync');
       setSyncMessage(`${res.data.created} created, ${res.data.updated} updated`);
+      showToast('Catalogue re-synced from the products API');
       reload();
     } catch (err) {
       setSyncError(getErrorMessage(err, 'Re-sync failed'));
@@ -102,6 +105,7 @@ export default function AdminProducts() {
     setDeleteError('');
     try {
       await api.delete(`/products/${toDelete._id}`);
+      showToast(`Product deleted: ${toDelete.title}`);
       setToDelete(null);
       reload();
     } catch (err) {
@@ -199,6 +203,7 @@ export default function AdminProducts() {
               </tr>
             </thead>
             <tbody className={loading ? 'opacity-60' : ''}>
+              {loading && data.products.length === 0 && !error && <SkeletonRows columns={6} />}
               {error && (
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-danger">{error}</td>

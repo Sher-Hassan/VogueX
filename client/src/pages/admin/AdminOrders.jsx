@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import api, { getErrorMessage } from '../../api/axios.js';
-import { AdminHeader, StatCard, SearchInput, AdminPagination } from '../../components/AdminUI.jsx';
+import { AdminHeader, StatCard, SearchInput, AdminPagination, SkeletonRows } from '../../components/AdminUI.jsx';
 import StatusChip, { ORDER_STATUSES, getOrderStatus } from '../../components/StatusChip.jsx';
 import OrderDrawer from '../../components/OrderDrawer.jsx';
+import { useToast } from '../../context/ToastContext.jsx';
 import { formatPrice, formatDate, getInitials } from '../../utils/format.js';
 import { PAYMENT_LABELS, getCustomerName, countItems } from '../../utils/orders.js';
 
@@ -13,6 +14,7 @@ const PAGE_SIZE = 8; // rows per page, as in the mockup
 const TABS = [{ value: 'all', label: 'All' }, ...ORDER_STATUSES];
 
 export default function AdminOrders() {
+  const { showToast } = useToast();
   const [status, setStatus] = useState('all');
   const [search, setSearch] = useState(''); // what is typed in the box
   const [q, setQ] = useState(''); // the search actually sent (after a short pause)
@@ -65,6 +67,7 @@ export default function AdminOrders() {
   // The drawer changed an order's status: show the new status straight away,
   // then reload (the order may no longer belong in the selected tab)
   const handleOrderUpdated = (updated) => {
+    showToast(`Order #${updated.orderNumber} is now ${getOrderStatus(updated.status).label}`);
     setOpenOrder(updated);
     setReloadKey((k) => k + 1);
   };
@@ -78,6 +81,7 @@ export default function AdminOrders() {
       if (q) params.q = q;
       const res = await api.get('/orders', { params });
       downloadCsv(res.data.orders);
+      showToast(`Exported ${res.data.orders.length} orders to CSV`);
     } catch (err) {
       setError(getErrorMessage(err, 'Could not export the orders'));
     } finally {
@@ -158,6 +162,7 @@ export default function AdminOrders() {
               </tr>
             </thead>
             <tbody className={loading ? 'opacity-60' : ''}>
+              {loading && data.orders.length === 0 && !error && <SkeletonRows columns={8} />}
               {error && (
                 <tr>
                   <td colSpan={8} className="py-10 text-center text-danger">{error}</td>
