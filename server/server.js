@@ -16,13 +16,26 @@ app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
 
 // Health check: shows the API is up and whether MongoDB is connected
-app.get('/api/health', (req, res) => {
+app.get('/api/health', async (req, res) => {
+  await connectDB().catch(() => {}); // try to connect, but always answer
   // mongoose readyState: 0 = disconnected, 1 = connected, 2 = connecting, 3 = disconnecting
   const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
   res.json({
     status: 'ok',
     database: states[mongoose.connection.readyState] || 'unknown',
   });
+});
+
+// Every other API request waits until MongoDB is connected.
+// (Needed on Vercel, where the server can start fresh for a request.)
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    res.status(503); // 503 = service unavailable
+    next(new Error('Database not reachable. Please try again in a moment.'));
+  }
 });
 
 // API routes
@@ -34,8 +47,12 @@ app.use('/api/orders', orderRoutes);
 app.use('/api', notFound);
 app.use(errorHandler);
 
-// Start listening first, then connect to the database
+// Local development: start the server and connect to the database straight away.
+// (On Vercel, Vercel runs the app itself; the middleware above connects.)
 app.listen(PORT, () => {
   console.log(`VOGUEX API running on http://localhost:${PORT}`);
-  connectDB();
+  connectDB().catch(() => {}); // the error is already logged in connectDB
 });
+
+// Vercel's Express support can use the app exported here
+export default app;

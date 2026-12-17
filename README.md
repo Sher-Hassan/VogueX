@@ -71,6 +71,17 @@ Requires Node.js 20 or newer (developed on Node 24).
    - React app: http://localhost:5173
    - API: http://localhost:5000/api/health
 
+## Deploying to Vercel
+
+`vercel.json` deploys `client/` (Vite) and `server/` (Express) as one project: `/api/...` goes to the server, everything else to the React app.
+
+1. In Vercel → Project → **Settings → Environment Variables**, add `MONGO_URI`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `CLIENT_URL` (your Vercel address, e.g. `https://your-app.vercel.app`). Redeploy after changing them.
+2. In MongoDB Atlas → **Network Access**, add `0.0.0.0/0` ("Allow access from anywhere"). Vercel's servers have no fixed IP address, so a single home IP is not enough.
+3. Seed the database once from your computer with `npm run seed` (Vercel uses the same Atlas database).
+4. Check `https://your-app.vercel.app/api/health`: it should say `"database": "connected"`.
+
+On Vercel the server can start fresh for a request, so every API request waits for the MongoDB connection first (`server/config/db.js`). If the database can't be reached, the API answers `503 Database not reachable` and the Vercel logs show the reason (`MongoDB connection failed: ...`).
+
 ## Environment variables (`server/.env`)
 
 | Variable | Description |
